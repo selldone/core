@@ -46,8 +46,6 @@ interface IShopQuota {
   OnlineOrder: IQuotaItem;
   POSOrder: IQuotaItem;
   Blog: IQuotaItem;
-  AITokens: IQuotaItem;
-  BgRemove: IQuotaItem;
   Vendor: IQuotaItem;
 }
 
@@ -205,20 +203,6 @@ const shopQuota: IShopQuota = {
     max: "blogs_max",
     extra: "blogs_extra",
     usage: "blogs_usage",
-  },
-  AITokens: {
-    title: "AI Tokens",
-    icon: "quota:ai_tokens",
-    max: "ai_tokens_max",
-    extra: "ai_tokens_extra",
-    usage: "ai_tokens_usage",
-  },
-  BgRemove: {
-    title: "AI Background Remove",
-    icon: "quota:bg_remove",
-    max: "bg_remove_max",
-    extra: "bg_remove_extra",
-    usage: "bg_remove_usage",
   },
   Vendor: {
     title: "Vendor",

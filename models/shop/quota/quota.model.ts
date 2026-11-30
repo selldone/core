@@ -113,14 +113,6 @@ export interface IQuota {
   blogs_extra: number;
   blogs_usage: number;
 
-  ai_tokens_max: number;
-  ai_tokens_extra: number;
-  ai_tokens_usage: number;
-
-  bg_remove_max: number;
-  bg_remove_extra: number;
-  bg_remove_usage: number;
-
   vendors_max: number; // Maximum number of vendors allowed to add per day
   vendors_extra: number;
   vendors_usage: number;
