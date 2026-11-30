@@ -142,6 +142,16 @@ export class GAPI {
     return `${this.selldone_gapi_url}/integrations/email`;
   }
 
+  //―――――――――――――――――――――― Connect OS services (public catalog) ――――――――――――――――――――
+  GET_CONNECT_SERVICES() {
+    return `${this.selldone_gapi_url}/integrations/connect`;
+  }
+
+  //―――――――――――――――――――――― Shipping services (public catalog) ――――――――――――――――――――
+  GET_SHIPPING_SERVICES() {
+    return `${this.selldone_gapi_url}/integrations/shipping`;
+  }
+
   //―――――――――――――――――――――― All Taxes ――――――――――――――――――――
   GET_TAXES(country_code: string) {
     return `${this.selldone_gapi_url}/taxes/${country_code}`;
