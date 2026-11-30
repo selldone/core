@@ -22,7 +22,7 @@ export default function registerServiceWorker() {
   if (process.env.NODE_ENV === "production") {
     /* `${process.env.BASE_URL}service-worker.js` */ // MOVE TO ROOT!
     register(`/service-worker.js`, {
-      registrationOptions: { scope: "./" },
+      registrationOptions: { scope: "/" },
 
       ready() {
         console.log(
