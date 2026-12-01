@@ -254,6 +254,9 @@ export class Product implements Product.IProduct {
   /** Location restrictions by country code. Source: nullable JSON `shop_products.locations`. */
   locations?: Record<string, string[]> | null;
 
+  /** Product sales location rules. Exclusions override matching inclusions. */
+  location_rules?: Product.LocationRule[] | null;
+
   /** Raw product icon/image path. Source: nullable `shop_products.icon`. */
   icon?: string | null;
 
@@ -361,6 +364,12 @@ export class Product implements Product.IProduct {
 }
 
 export namespace Product {
+  export type LocationRule = { effect: "include" | "exclude"; country: string } & (
+    | { kind: "country" }
+    | { kind: "state" | "postal" | "prefix"; value: string }
+    | { kind: "range"; value: string; end: string }
+  );
+
   export type JsonPrimitive = string | number | boolean | null;
 
   /** JSON object stored by backend JSON casts. Uses an interface to avoid recursive alias errors. */
@@ -683,6 +692,8 @@ export namespace Product {
     external?: string | null;
     /** Location restrictions. Source: nullable JSON `shop_products.locations`. */
     locations?: Record<string, string[]> | null;
+    /** Product sales location rules. Exclusions override matching inclusions. */
+    location_rules?: LocationRule[] | null;
     /** Raw icon path. Source: nullable `shop_products.icon`. */
     icon?: string | null;
     /** Raw cover path. Source: nullable `shop_products.cover`. */
