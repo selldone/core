@@ -66,7 +66,7 @@ export class Shop {
   /** The licensing code for the shop. */
   license?: keyof typeof ShopLicenseLimits; // should be elaborated based on ShopLicenseCode
 
-  /** The storage capacity of the shop in KB. */
+  /** Confirmed shop storage usage in bytes. */
   capacity?: number;
 
   /** The expiration date of the shop. */

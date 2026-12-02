@@ -41,8 +41,8 @@ export interface ProductFile {
   /** Stored file path. Source: `product_files.path`. */
   path: string;
 
-  /** File size in kilobytes. Source: `product_files.size`. */
-  size: number;
+  /** Confirmed file size in bytes, or null when the exact size is unknown. */
+  size: number | null;
 
   /** Whether the backend still considers the file upload in progress. Source: `product_files.uploading`. */
   uploading: boolean;
@@ -87,7 +87,7 @@ export namespace ProductFile {
     /** Private-disk storage path. */
     path: string;
 
-    /** File size in kilobytes. */
+    /** File size in bytes. */
     size: number;
   }
 
