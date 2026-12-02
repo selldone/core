@@ -14,43 +14,24 @@
 
 /* eslint-disable no-console */
 
-import {register} from "register-service-worker";
-
 export default function registerServiceWorker() {
-  console.log('Service worker registered successfully.');
+  if (process.env.NODE_ENV !== "production" || typeof window === "undefined") return;
 
-  if (process.env.NODE_ENV === "production") {
-    /* `${process.env.BASE_URL}service-worker.js` */ // MOVE TO ROOT!
-    register(`/service-worker.js`, {
-      registrationOptions: { scope: "/" },
+  async function register() {
+    try {
+      // Check availability when registration runs. Embedded browsers can hide it after startup.
+      const serviceWorker = navigator.serviceWorker;
+      if (typeof serviceWorker?.register !== "function") return;
 
-      ready() {
-        console.log(
-            "App is being served from cache by a service worker.\n" +
-            "For more details, visit https://goo.gl/AFskqB",
-        );
-      },
-      registered() {
-        console.log("Service worker has been registered.");
-      },
-      cached() {
-        console.log("Content has been cached for offline use.");
-      },
-      updatefound() {
-        console.log("New content is downloading.");
-      },
-      updated() {
-        console.log("New content is available; please refresh.");
-      },
-      offline() {
-        console.log(
-            "No internet connection found. App is running in offline mode.",
-        );
-      },
-      error(error) {
-        console.error("Error during service worker registration:", error);
-      },
-    });
+      await serviceWorker.register("/service-worker.js", { scope: "/" });
+    } catch (error) {
+      console.error("Error during service worker registration:", error);
+    }
   }
 
+  if (document.readyState === "complete") {
+    void register();
+  } else {
+    window.addEventListener("load", register, { once: true });
+  }
 }
