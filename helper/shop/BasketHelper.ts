@@ -109,24 +109,28 @@ export class BasketHelper {
   // ――――――――――――――― Find Item ―――――――――――――――
 
   /**
-   * Finds an existing basket item for a product and optional variant.
+   * Finds an existing basket item for a product, variant and optional vendor offer.
    *
    * @param {Basket} basket - Basket model.
    * @param {Product} product - Product to match.
    * @param {ProductVariant} currentVariant - Variant to match when applicable.
+   * @param {number | null} [vendorProductId] - Marketplace offer to match, or null to require a unique match.
    * @returns {BasketItem | undefined} Matching item if found.
    */
   static FindItem(
     basket: Basket,
     product: Product,
     currentVariant: ProductVariant,
+    vendorProductId?: number | null,
   ) {
-    return basket?.items?.find((item) => {
+    const items = basket?.items?.filter((item) => {
       return (
         item.product_id === product.id &&
-        (currentVariant ? item.variant_id === currentVariant.id : true)
+        (currentVariant ? item.variant_id === currentVariant.id : vendorProductId === undefined || !item.variant_id) &&
+        (vendorProductId == null || item.vendor_product_id === vendorProductId)
       );
     });
+    return vendorProductId === null && items?.length !== 1 ? undefined : items?.[0];
   }
 
   /**

@@ -116,6 +116,9 @@ export namespace Valuation {
     /** Selectable values for `select` rows. Used by backend condition and preference validation. */
     selects?: string[];
 
+    /** Public storage references keyed by select value or the switch state `true`/`false`. */
+    option_images?: Record<string, string>;
+
     /** Optional placeholder shown by clients. */
     placeholder?: string | null;
 
