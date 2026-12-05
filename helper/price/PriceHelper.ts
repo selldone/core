@@ -251,7 +251,7 @@ export class PriceHelper {
         );
 
       // ━━━━━━━━━━━━ 5. 🍁 Apply valuation (Pricing form) 🍁 ━━━━━━━━━━━━
-      $out = this.ApplyValuation(valuation, preferences, $out);
+      $out = this.ApplyValuation(valuation, preferences, $out, product.type);
 
       // ━━━━━━━━━━━━ 6. Round value: ━━━━━━━━━━━━
       return this.FixPrecision($out, floats);
@@ -300,7 +300,7 @@ export class PriceHelper {
       //console.log('$out',$out,preferences)
 
       // ━━━━━━━━━━━━ 5. 🍁 Apply valuation (Pricing form) 🍁 ━━━━━━━━━━━━
-      $out = this.ApplyValuation(valuation, preferences, $out);
+      $out = this.ApplyValuation(valuation, preferences, $out, product.type);
 
       // console.log('ApplyValuation',$out,preferences)
       // ━━━━━━━━━━━━ 6. Round value: ━━━━━━━━━━━━
@@ -314,6 +314,7 @@ export class PriceHelper {
    * @param valuation     Valuation (Pricing forms), Get independently because in marketplace mode we receive vendor product instead of original product.
    * @param preferences
    * @param base_price
+   * @param productType Physical add-ons apply choice prices only after the customer has answered.
    * @returns {*}
    * @constructor
    */
@@ -321,6 +322,7 @@ export class PriceHelper {
     valuation: Valuation | null | undefined,
     preferences: BasketItem.IPreferences | null | undefined,
     base_price: number,
+    productType?: Product["type"],
   ): number {
     //console.log("applyValuation > ...");
 
@@ -348,6 +350,7 @@ export class PriceHelper {
 
         const users_selected_value = preferences.valuation![row.name];
 
+        if (productType === "PHYSICAL" && (users_selected_value == null || users_selected_value === "" || row.sum == null)) return;
         const lookup_val = lookup[users_selected_value];
         if (!lookup_val || isNaN(lookup_val)) return;
 
@@ -382,7 +385,11 @@ export class PriceHelper {
 
         const users_selected_value = preferences.valuation![row.name];
 
-        const lookup_val = lookup[users_selected_value ? "true" : "false"];
+        if (productType === "PHYSICAL" && (users_selected_value == null || users_selected_value === "" || row.sum == null)) return;
+        const enabled = productType === "PHYSICAL"
+          ? [true, 1, "1", "true"].includes(users_selected_value)
+          : users_selected_value;
+        const lookup_val = lookup[enabled ? "true" : "false"];
         if (!lookup_val || isNaN(lookup_val)) return;
 
         if (row.sum) {
@@ -463,7 +470,7 @@ export class PriceHelper {
 
   static discountProductPercent(
     shop: Shop,
-    product: Product,
+    product: Product & { valuation?: Valuation | null },
     variant: ProductVariant | null,
     to_currency?: keyof typeof Currency,
   ) {
@@ -474,6 +481,8 @@ export class PriceHelper {
       product,
       variant,
       to_currency,
+      null,
+      product.valuation,
     );
     const discount = this.getProductDiscountAmountByCurrency(
       shop,

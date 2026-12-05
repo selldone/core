@@ -213,6 +213,20 @@ export namespace Order {
    * @property {number} outbound_delivery - Indicator if the delivery is outbound (0 or 1).
    */
   export interface IDeliveryInfo {
+    /** Saved customer-facing fulfillment groups. Older orders may only have the delivery counters. */
+    parcels?: {
+      source: "store" | "vendor" | "wholesale" | "connect";
+      item_ids: number[];
+      cost: number | null;
+      vendor_id?: number;
+      eta?: string | null;
+      pickup?: Partial<IAddress> & { title?: string };
+      method?: string | null;
+      currency?: string;
+    }[];
+    pickup_address?: string | null;
+    connect_shippings?: { connect_id: number; shipping_id: string | number | null }[];
+    vendor_shippings?: { vendor_id: number | null; type: string | null }[];
     distance: number;
     volume: IVolume;
     weight: number;

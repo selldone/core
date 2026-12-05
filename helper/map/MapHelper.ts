@@ -19,6 +19,13 @@ import {Order} from "../../models";
  * Helper utilities for working with addresses, static map images, and direction links.
  */
 export class MapHelper {
+  static HasCoordinates(lng: unknown, lat: unknown): boolean {
+    const within = (value: unknown, limit: number) =>
+      (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) &&
+      Math.abs(Number(value)) <= limit;
+    return within(lng, 180) && within(lat, 90);
+  }
+
   /**
    * Builds a readable full address string from an order address object.
    *
@@ -68,7 +75,7 @@ export class MapHelper {
       | 'navigation-day-v1'
       | 'navigation-night-v1' = 'streets-v11',
   ) {
-    if (!lng || !lat || !zoom) return null;
+    if (!MapHelper.HasCoordinates(lng, lat) || !zoom) return null;
     return `https://api.mapbox.com/styles/v1/mapbox/${style_id}/static/${lng},${lat},${zoom},0,0/${size}?access_token=pk.eyJ1IjoicGFqdWhhYW4iLCJhIjoiY2sxaHNtbnU3MDFjcjNta2V0OTZ0d2ExYiJ9.YKRh0EP7NnhbmuSil7AvSw`;
   }
 
@@ -83,7 +90,7 @@ export class MapHelper {
     location: Map.ILocation,
     travelmode: boolean = false,
   ) {
-    if (!location?.lng || !location?.lat) return null;
+    if (!MapHelper.HasCoordinates(location?.lng, location?.lat)) return null;
     return `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}&travelmode=${travelmode}`;
   }
 }

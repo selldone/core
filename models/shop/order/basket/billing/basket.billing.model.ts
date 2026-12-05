@@ -161,6 +161,8 @@ export interface IBasketBill {
    * The number of drop-ship shops involved in the order.
    */
   extra_shipping_counts: number;
+  /** One shipment per dropship origin. Cost is pending until the destination country is known. */
+  dropship_packages?: { item_ids: number[]; cost: number | null }[];
 
   /**
    * Indicates if there is custom delivery by the shop owner (direct from warehouse).
@@ -299,7 +301,7 @@ export namespace BasketBilling {
    */
   export interface IConnectShippingRate {
     /** Unique identifier of this shipping option. */
-    id: string;
+    id: string | number;
 
     /** Display title or name of the shipping method (e.g., "Standard Shipping"). */
     title: string;
