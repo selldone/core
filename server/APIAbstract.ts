@@ -292,9 +292,10 @@ export abstract class APIAbstract {
   ): IExtendedPromiseWithCache<T> {
     // ━━━━━━━━━━━━ Cache key ━━━━━━━━━━━━
 
-    // Combine the strings
+    // Product lists can have the same URL and query but different translated category text.
+    const locale = this.axiosInstance.defaults?.headers?.common?.["X-Localization"];
     const combinedString =
-      "get:" + url + JSON.stringify(APIAbstract.CleanedQuery(query));
+      "get:" + url + JSON.stringify(APIAbstract.CleanedQuery(query)) + (locale ? ":" + locale : "");
     // Create MD5 hash
     const __cache_key = MD5.hash(combinedString);
 

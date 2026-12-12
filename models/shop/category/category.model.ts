@@ -48,6 +48,12 @@ export class Category implements Category.ICategory {
   /** Source: nullable `shop_categories.description`; public category description. */
   description: string | null = null;
 
+  /** Optional page title. Null uses the shop's automatic title order. */
+  seo_title: string | null = null;
+
+  /** Optional meta description. Null uses the category description. */
+  seo_description: string | null = null;
+
   /** Source: nullable `shop_categories.icon`; raw icon/image path. */
   icon: string | null = null;
 
@@ -198,6 +204,12 @@ export namespace Category {
     /** Public category description. Source: nullable `shop_categories.description`. */
     description?: string | null;
 
+    /** Optional page title, independent of the displayed category name. */
+    seo_title?: string | null;
+
+    /** Optional meta description, independent of the displayed category description. */
+    seo_description?: string | null;
+
     /** Raw icon/image path. Source: nullable `shop_categories.icon`. */
     icon?: string | null;
 
@@ -295,6 +307,8 @@ export namespace Category {
     parent_id?: number | null;
     title?: string | null;
     description?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
     slug?: string | null;
     icon?: string | null;
     order?: number;
