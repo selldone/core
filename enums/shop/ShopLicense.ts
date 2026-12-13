@@ -78,7 +78,7 @@ export const ShopLicenseLimits = {
     "transportation-persons": 2,
     "importing-que": 50,
     "importing-que-batch-size": 10,
-    reselling: false,
+    reselling: true,
     "drop-shipping": false,
     "max-file-size": 20 /*MB*/,
     capacity: 1000 /*MB*/,
