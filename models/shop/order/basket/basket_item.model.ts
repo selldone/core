@@ -159,6 +159,7 @@ export namespace BasketItem {
     dim_1?: number;
     dim_2?: number;
     dim_3?: number;
+    dim_unit?: "mm" | "cm" | "m";
 
     // Custom pricing with valuation form (input values by user)
     valuation?: Record<string, any>;

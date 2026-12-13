@@ -501,6 +501,17 @@ export namespace Product {
 
   /** Physical extra parameters stored in `shop_products.extra` and variant `extra`. */
   export interface IExtra {
+    /** Input dimensions for metric area/volume pricing, independent of the parcel size. */
+    measurement?: {
+      unit: "mm" | "cm" | "m";
+      min_width?: number;
+      max_width?: number;
+      min_length?: number;
+      max_length?: number;
+      min_height?: number;
+      max_height?: number;
+      minimum?: number;
+    } | null;
     /** Width value in the shop-defined measurement unit. */
     width?: number;
     /** Length value in the shop-defined measurement unit. */
