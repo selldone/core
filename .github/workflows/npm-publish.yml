@@ -71,8 +71,8 @@ jobs:
           npm pkg set gitHead="$GITHUB_SHA"
       - name: Build and run the offline tests
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
-          npm run build
+          npm install --ignore-scripts --no-audit --no-fund --no-save @types/node@24
+          npm run build -- --types node --composite false
           node --test 'helper/**/*.test.mjs' 'server/*.test.mjs' 'timeserie/*.test.mjs'
       - name: Pack and install in a clean consumer
         id: pack
