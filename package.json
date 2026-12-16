@@ -2,6 +2,10 @@
   "name": "@selldone/core-js",
   "version": "1.8.22",
   "private": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "author": "Mehrdad Pajuhaan <mehrdad@selldone.com> (https://selldone.com)",
   "description": "Models and utilities for Selldone API and services. This package covers models and types in storefront and backoffice APIs.",
