@@ -21,6 +21,44 @@ import {TrackConfig} from "../../enums/gtag/TrackConfig";
 import {isObject} from "lodash-es";
 
 /**
+ * Fixed price separators a merchant can choose in the shop theme (`theme.price_format`),
+ * as [thousands group, decimal]. No value follows the shopper's language.
+ */
+export const PriceSeparators: Record<string, readonly [string, string]> = {
+  comma_dot: [",", "."], // 1,234.56
+  dot_comma: [".", ","], // 1.234,56
+  space_comma: ["\u00a0", ","], // 1 234,56 (no-break space)
+  apostrophe_dot: ["’", "."], // 1’234.56
+};
+
+function GetPriceSeparators(code: string | null | undefined) {
+  return code && Object.prototype.hasOwnProperty.call(PriceSeparators, code)
+    ? PriceSeparators[code]
+    : null;
+}
+
+// Prices render in long lists, so keep one formatter per locale and option set.
+const priceFormatters = new Map<string, Intl.NumberFormat>();
+
+function priceFormatter(
+  locale: string | null | undefined,
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let formatter = priceFormatters.get(key);
+  if (!formatter) {
+    try {
+      // Latin digits keep prices readable next to inputs and the rest of the page (fa-IR would print ۱٬۲۳۴).
+      formatter = new Intl.NumberFormat(`${locale || "en-US"}-u-nu-latn`, options);
+    } catch {
+      formatter = new Intl.NumberFormat("en-US", options);
+    }
+    priceFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/**
  * CurrencyHelper provides utilities for managing and retrieving currency information.
  *
  * This helper handles:
@@ -276,6 +314,91 @@ export class CurrencyHelper {
     return !!(isObject(current_currency)
       ? current_currency.at_end
       : Currency[current_currency]?.at_end);
+  }
+
+  //―――――――――――――――――――――― 🔢 Price number format ――――――――――――――――――――
+
+  /**
+   * Formats a price amount (without the currency sign) for a shopper locale, always with Latin digits.
+   *
+   * Fraction digits come from the currency's numeral `format`: "0,0.00" → exactly 2,
+   * "0,0.[0000]" → up to 4, "0,0" → none. A `separators` code from {@link PriceSeparators}
+   * (the shop's `theme.price_format`) replaces the locale's separators and keeps plain
+   * thousands grouping whatever the shopper's language.
+   *
+   * @param {number} value - The amount, already multiplied by the currency's `alt_factor`.
+   * @param {ICurrency} currency - The currency whose `format` decides the fraction digits.
+   * @param {string | null} locale - A plain BCP 47 tag such as "de-DE" (no `-u-` extension); null or invalid → "en-US".
+   * @param {string | null} [separators=null] - A {@link PriceSeparators} code; anything else follows the locale.
+   * @returns {string} The formatted amount.
+   *
+   * @example
+   * CurrencyHelper.FormatPriceNumber(1234.5, Currency.EUR, "de-DE"); // "1.234,50"
+   * CurrencyHelper.FormatPriceNumber(1234.5, Currency.EUR, "en-US", "space_comma"); // "1 234,50"
+   */
+  static FormatPriceNumber(
+    value: number,
+    currency: ICurrency,
+    locale: string | null,
+    separators: string | null = null,
+  ): string {
+    const fraction = currency.format?.split(".")[1] ?? "";
+    const max = fraction.replace(/[^0]/g, "").length;
+    const options = {
+      minimumFractionDigits: fraction.startsWith("[") ? 0 : max,
+      maximumFractionDigits: max,
+    };
+    // Round half-up on the decimal string, as numeral does, so localized prices match the legacy format to the last digit.
+    const rounded = Math.round(Number(`${value}e+${max}`)) / Math.pow(10, max);
+    const amount = Number.isFinite(rounded) ? rounded : value;
+
+    const custom = GetPriceSeparators(separators);
+    if (!custom) return priceFormatter(locale, options).format(amount);
+
+    return priceFormatter("en-US", options)
+      .formatToParts(amount)
+      .map((part) =>
+        part.type === "group"
+          ? custom[0]
+          : part.type === "decimal"
+            ? custom[1]
+            : part.value,
+      )
+      .join("");
+  }
+
+  /**
+   * The decimal separator {@link FormatPriceNumber} uses for the same locale and separators.
+   *
+   * @example
+   * CurrencyHelper.GetPriceDecimalSeparator("de-DE"); // ","
+   * CurrencyHelper.GetPriceDecimalSeparator("de-DE", "comma_dot"); // "."
+   */
+  static GetPriceDecimalSeparator(
+    locale: string | null,
+    separators: string | null = null,
+  ): string {
+    const custom = GetPriceSeparators(separators);
+    if (custom) return custom[1];
+
+    return (
+      priceFormatter(locale, { minimumFractionDigits: 1 })
+        .formatToParts(1.5)
+        .find((part) => part.type === "decimal")?.value ?? "."
+    );
+  }
+
+  /**
+   * Whether the locale's own currency pattern puts a space between the sign and the amount.
+   *
+   * @example
+   * CurrencyHelper.HasPriceSymbolSpace("de-DE"); // true  ("29,90 €")
+   * CurrencyHelper.HasPriceSymbolSpace("en-US"); // false ("€29.90")
+   */
+  static HasPriceSymbolSpace(locale: string | null): boolean {
+    return priceFormatter(locale, { style: "currency", currency: "EUR" })
+      .formatToParts(1)
+      .some((part) => part.type === "literal" && /\s/.test(part.value));
   }
 
   /**
