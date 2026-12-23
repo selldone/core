@@ -211,7 +211,8 @@ export interface IBasketBill {
    */
   can_cod: boolean;
   /**
-   * The required values for the order.
+   * The required values for the order: `delivery_info.date`, or `billing.address` when a digital order holds
+   * products sold only in certain locations.
    */
   required_values: string[];
 }
