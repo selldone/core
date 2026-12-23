@@ -364,7 +364,7 @@ export class Product implements Product.IProduct {
 }
 
 export namespace Product {
-  export type LocationRule = { effect: "include" | "exclude"; country: string } & (
+  export type LocationRule = { effect: "include" | "exclude"; country: string; message?: string | null } & (
     | { kind: "country" }
     | { kind: "state" | "postal" | "prefix"; value: string }
     | { kind: "range"; value: string; end: string }

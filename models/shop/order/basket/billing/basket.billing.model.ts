@@ -215,9 +215,30 @@ export interface IBasketBill {
    * products sold only in certain locations.
    */
   required_values: string[];
+  /**
+   * Items the seller does not sell at the buyer's address. They are not part of this bill.
+   */
+  removed_items?: BasketBilling.IRemovedItem[];
+  /**
+   * This calculation set items aside or brought them back, so the item list must be refreshed.
+   */
+  items_changed?: boolean;
 }
 
 export namespace BasketBilling {
+  export interface IRemovedItem {
+    product_id: number;
+    variant_id: number | null;
+    count: number;
+    title: string;
+    /** Plain text: the seller's message for the location rule, or the default text. */
+    reason: string;
+    /** It returns to the cart by itself when the address allows it. */
+    returns: boolean;
+    /** Complete notice, HTML-escaped. The same text is in `user_messages`. */
+    message: string;
+  }
+
   export type JsonPrimitive = string | number | boolean | null;
 
   /** JSON object used for provider-specific shipping metadata. */
