@@ -191,10 +191,12 @@ export const ShopLicenseLimits = {
   },
 };
 
-/** What files for sale cost above the free amounts, only with Extended storage on. Same as ProductFileUsage in the Backend. */
+/** What files for sale cost above the free amounts, only with Extended storage on. Same as ProductFileUsage and ProductFileBill in the Backend. */
 export const DigitalFilesPrice = {
   storage_usd: 0.1, // Per GB for 30 days
   download_usd: 0.25, // Per GB
+  min_charge_usd: 1, // A smaller bill moves to the next one
+  early_charge_usd: 50, // Charged before the period ends
 };
 
 export class Eligible {
