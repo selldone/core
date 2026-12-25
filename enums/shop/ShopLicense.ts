@@ -32,7 +32,6 @@ export const ShopLicense = {
     wage_percent: 2,
     wage_factor: 1,
     icon: freeIcon,
-    file_sell_percent: 30,
     quota_multiple: 1, // Multiple of quota
   },
   STARTUP: {
@@ -41,7 +40,6 @@ export const ShopLicense = {
     wage_percent: 1.5,
     wage_factor: 0.75,
     icon: startupIcon,
-    file_sell_percent: 20,
     quota_multiple: 2, // Multiple of quota
   },
   COMPANY: {
@@ -50,7 +48,6 @@ export const ShopLicense = {
     wage_percent: 1,
     wage_factor: 0.5,
     icon: companyIcon,
-    file_sell_percent: 7,
     quota_multiple: 3, // Multiple of quota
   },
   ENTERPRISE: {
@@ -59,7 +56,6 @@ export const ShopLicense = {
     wage_percent: 0.5,
     wage_factor: 0.25,
     icon: enterpriseIcon,
-    file_sell_percent: 3,
     quota_multiple: 10, // Multiple of quota
   },
 };
@@ -82,6 +78,9 @@ export const ShopLicenseLimits = {
     "drop-shipping": false,
     "max-file-size": 20 /*MB*/,
     capacity: 1000 /*MB*/,
+    /** Free storage, and free downloads for 30 days, of the files the shop sells. They do not use the capacity. */
+    "file-disk": 100 /*MB*/,
+    "file-transfer": 1024 /*MB*/,
     staff: 1,
     /** Days every shop log keeps entries: staff activity, SMS and email delivery logs (24 hours on Free). */
     log_retention_days: 1,
@@ -112,6 +111,8 @@ export const ShopLicenseLimits = {
     "drop-shipping": false,
     "max-file-size": 250 /*MB*/,
     capacity: 10000 /*MB*/,
+    "file-disk": 250 /*MB*/,
+    "file-transfer": 2560 /*MB*/,
     staff: 5,
     log_retention_days: 7,
     community: false,
@@ -142,6 +143,8 @@ export const ShopLicenseLimits = {
     "drop-shipping": false,
     "max-file-size": 1000 /*MB*/,
     capacity: 100000 /*MB*/,
+    "file-disk": 500 /*MB*/,
+    "file-transfer": 5120 /*MB*/,
     staff: 20,
     log_retention_days: 14,
     community: false,
@@ -172,6 +175,8 @@ export const ShopLicenseLimits = {
     "drop-shipping": true,
     "max-file-size": 2000 /*MB*/,
     capacity: 300000 /*MB*/,
+    "file-disk": 1024 /*MB*/,
+    "file-transfer": 10240 /*MB*/,
     staff: 9999, // 9999 = Infinite!
     log_retention_days: 30,
     community: true,
@@ -184,6 +189,12 @@ export const ShopLicenseLimits = {
     "custom-fonts": 10,
 
   },
+};
+
+/** What files for sale cost above the free amounts, only with Extended storage on. Same as ProductFileUsage in the Backend. */
+export const DigitalFilesPrice = {
+  storage_usd: 0.1, // Per GB for 30 days
+  download_usd: 0.25, // Per GB
 };
 
 export class Eligible {

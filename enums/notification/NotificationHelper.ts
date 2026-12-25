@@ -27,7 +27,8 @@ export class NotificationHelper {
   getTitle(notification: NotificationRepository) {
     const obj = NotificationRepositoryType[notification.type];
     if (!obj || !obj.title) return CompileMarkdown(notification.message);
-    return this.context ? this.context.$t(obj.title) : window.$t(obj.title);
+    const title = typeof obj.title === "function" ? obj.title(notification) : obj.title;
+    return this.context ? this.context.$t(title) : window.$t(title);
   }
 
   getDescription(notification: NotificationRepository) {

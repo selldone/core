@@ -47,6 +47,7 @@ interface IShopQuota {
   POSOrder: IQuotaItem;
   Blog: IQuotaItem;
   Vendor: IQuotaItem;
+  File: IQuotaItem;
 }
 
 // Native quota: icon references resolve to this one same-origin SVG symbol sprite.
@@ -210,6 +211,13 @@ const shopQuota: IShopQuota = {
     max: "vendors_max",
     extra: "vendors_extra",
     usage: "vendors_usage",
+  },
+  File: {
+    title: "File",
+    icon: "quota:files",
+    max: "files_max",
+    extra: "files_extra",
+    usage: "files_usage",
   },
 };
 export default shopQuota;

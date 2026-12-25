@@ -117,6 +117,10 @@ export interface IQuota {
   vendors_extra: number;
   vendors_usage: number;
 
+  files_max: number; // Maximum number of new files allowed to store per day
+  files_extra: number;
+  files_usage: number;
+
   /** Owning shop relation when eager-loaded. Source: `ShopQuota::shop()`. */
   shop?: Record<string, unknown> | null;
 
@@ -155,7 +159,8 @@ export namespace Quota {
     | "blogs"
     | "ai_tokens"
     | "bg_remove"
-    | "vendors";
+    | "vendors"
+    | "files";
 
   /** Quota counter suffix. */
   export type Counter = "max" | "extra" | "usage";

@@ -19,7 +19,8 @@ import {ProductType} from "../product/ProductType";
  */
 interface INotificationType {
   code: string;
-  title: string | null;
+  /** Translation key, or null for the original message. A type with several messages picks its key. */
+  title: string | null | ((notification: any) => string);
   description: string;
   icon: string;
   to?: (notification: any) => any | null; // Replace any with appropriate type
@@ -142,6 +143,23 @@ const MENTION_TIMELINE: INotificationType = {
 };
 
 /**
+ * Storage, downloads or bill of the shop's digital files. `data.kind` says what happened.
+ */
+const DIGITAL_FILES: INotificationType = {
+  code: "DIGITAL_FILES",
+  title: (notification) =>
+    `notification_repository_menu.types.digital_files.${notification.data?.kind || "other"}`,
+  description: "notification_repository_menu.types.digital_files_description",
+  icon: "file_copy",
+  to: (notification) => {
+    const shop = notification.data?.shop;
+    if (!shop) return null;
+    return { name: "BPageShopSettingDigitalFiles", params: { shop_id: shop.id } };
+  },
+  color: "#0061E0",
+};
+
+/**
  * Aggregates all notification types into one constant for easy access.
  */
 export const NotificationRepositoryType = {
@@ -149,4 +167,5 @@ export const NotificationRepositoryType = {
   NEW_CATEGORY,
   MENTION_NOTE,
   MENTION_TIMELINE,
+  DIGITAL_FILES,
 };
